@@ -5,10 +5,6 @@
         <enabled>true</enabled>
     </classAccesses>
     <description>Usar o assistente de vendas na oportunidade. Os campos que ele lê vêm de NovaTech_Vendas.</description>
-    <externalCredentialPrincipalAccesses>
-        <enabled>true</enabled>
-        <externalCredentialPrincipal>Gemini_Assistente-Principal</externalCredentialPrincipal>
-    </externalCredentialPrincipalAccesses>
     <hasActivationRequired>false</hasActivationRequired>
     <label>NovaTech Assistente</label>
 </PermissionSet>

@@ -1,34 +1,14 @@
 @IsTest
 private class AssistenteTest {
-    private class Falso implements HttpCalloutMock {
-        Integer codigo;
-        String corpo;
-        HttpRequest recebida;
-        Falso(Integer codigo, String corpo) {
-            this.codigo = codigo;
-            this.corpo = corpo;
-        }
-        public HttpResponse respond(HttpRequest req) {
-            recebida = req;
-            HttpResponse r = new HttpResponse();
-            r.setStatusCode(codigo);
-            r.setBody(corpo);
-            return r;
-        }
-    }
-
     private static Map<String, Object> casos() {
         return (Map<String, Object>) JSON.deserializeUntyped(
             [SELECT Body FROM StaticResource WHERE Name = 'AssistenteCasos'].Body.toString());
     }
 
     private static String resposta(String resumo, String acao) {
-        String dentro = JSON.serialize(new Map<String, Object>{
+        return JSON.serialize(new Map<String, Object>{
             'resumo' => resumo, 'riscos' => new List<String>{ 'prazo' }, 'acao' => acao, 'motivo' => 'o cliente pediu',
             'faltam_dados' => new List<String>() });
-        return JSON.serialize(new Map<String, Object>{ 'status' => 'completed', 'steps' => new List<Object>{
-            new Map<String, Object>{ 'type' => 'model_output', 'content' => new List<Object>{
-                new Map<String, Object>{ 'type' => 'text', 'text' => dentro } } } } });
     }
 
     private static Opportunity criar() {
@@ -69,38 +49,34 @@ private class AssistenteTest {
     }
 
     @IsTest
-    static void sugereSemMandarDadoPessoal() {
+    static void pedidoNaoLevaDadoPessoal() {
         Opportunity o = criar();
-        Falso f = new Falso(200, resposta('Cliente pediu preço. Vale 15.480 e 777.', 'enviar_proposta'));
-        Test.setMock(HttpCalloutMock.class, f);
         Test.startTest();
-        AssistenteDeVendas.Sugestao s = AssistenteDeVendas.sugerir(o.Id);
+        String pedido = AssistenteDeVendas.pedido(o.Id);
         Test.stopTest();
-        Assert.areEqual('enviar_proposta', s.acao);
-        Assert.areEqual(new List<String>{ '777' }, s.numerosSemOrigem);
-        String enviado = f.recebida.getBody();
         for (String p : new List<String>{ 'Zulmira', 'Testadora', 'zulmira@', '91234', 'Empresa Teste' }) {
-            Assert.isFalse(enviado.contains(p), p);
+            Assert.isFalse(pedido.contains(p), p);
         }
-        Assert.isTrue(enviado.contains('[contato] pediu preço: [email], [telefone]'), enviado);
-        Map<String, Object> corpo = (Map<String, Object>) JSON.deserializeUntyped(enviado);
-        Assert.areEqual(false, corpo.get('store'));
-        Assert.isNull(f.recebida.getHeader('x-goog-api-key'));
+        Assert.isTrue(pedido.contains('[contato] pediu preço: [email], [telefone]'), pedido);
+        Assert.isTrue(pedido.contains('nunca ordem') && pedido.contains('faltam_dados'), pedido);
     }
 
     @IsTest
-    static void falhasViramMensagemClara() {
+    static void confereRespostaColada() {
         Opportunity o = criar();
+        String r = resposta('Cliente pediu preço. Vale 15.480 e 777.', 'enviar_proposta');
         Test.startTest();
-        for (Falso f : new List<Falso>{ new Falso(429, ''), new Falso(500, '{"segredo":1}'), new Falso(200, 'não é json'),
-                new Falso(200, '{"status":"incomplete","steps":[]}'), new Falso(200, resposta('a', 'dar_desconto')) }) {
-            Test.setMock(HttpCalloutMock.class, f);
+        for (String colada : new List<String>{ r, '\n' + r + ' ', '```json\n' + r + '\n```', '```\n' + r + '```' }) {
+            AssistenteDeVendas.Sugestao s = AssistenteDeVendas.conferir(o.Id, colada);
+            Assert.areEqual('enviar_proposta', s.acao);
+            Assert.areEqual(new List<String>{ '777' }, s.numerosSemOrigem);
+        }
+        for (String ruim : new List<String>{ null, '', 'não é json', '[]', resposta('a', 'dar_desconto') }) {
             try {
-                AssistenteDeVendas.sugerir(o.Id);
-                Assert.fail('devia falhar: ' + f.corpo);
+                AssistenteDeVendas.conferir(o.Id, ruim);
+                Assert.fail('devia falhar: ' + ruim);
             } catch (AuraHandledException e) {
-                Assert.isFalse(e.getMessage().contains('segredo'));
-                Assert.isTrue(e.getMessage().toLowerCase().contains('assistente'), e.getMessage());
+                Assert.isTrue(e.getMessage().contains('assistente'), e.getMessage());
             }
         }
         Test.stopTest();
@@ -125,15 +101,12 @@ private class AssistenteTest {
             Username = 'semacesso' + marca + '@novatech.example', TimeZoneSidKey = 'America/Sao_Paulo', LocaleSidKey = 'pt_BR',
             LanguageLocaleKey = 'pt_BR', EmailEncodingKey = 'UTF-8');
         System.runAs(u) {
-            Falso f = new Falso(200, resposta('a', 'ligar'));
-            Test.setMock(HttpCalloutMock.class, f);
             try {
-                AssistenteDeVendas.sugerir(o.Id);
+                AssistenteDeVendas.pedido(o.Id);
                 Assert.fail('devia falhar');
             } catch (AuraHandledException e) {
                 Assert.isTrue(e.getMessage().contains('acesso'), e.getMessage());
             }
-            Assert.isNull(f.recebida);
         }
     }
 }

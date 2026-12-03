@@ -50,3 +50,7 @@ Registrados antes de abrir o teste:
 
 Depois do teste, sem mudar nota nenhuma: o relatório passou a escrever "p < 0,0001" no lugar de "p = 0.0000", e a leitura
 à mão das 40 respostas foi acrescentada ao README. O critério do caso 38 ficou como foi commitado, mesmo frouxo.
+
+Também depois do teste, por decisão do projeto: a chamada à API foi retirada do Python e do Salesforce. As respostas
+salvas não mudaram. O botão passou a copiar o pedido e conferir a resposta colada, com um texto de formato (`AssistenteFormato.txt`)
+que **não** foi avaliado.

@@ -1,0 +1,2 @@
+Responda só com um objeto JSON, sem texto antes ou depois, com exatamente estes campos:
+{"resumo": "texto", "riscos": ["até 3 textos"], "acao": "uma das ações da lista", "motivo": "texto", "faltam_dados": ["textos"]}

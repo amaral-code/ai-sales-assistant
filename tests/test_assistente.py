@@ -3,11 +3,11 @@ import re
 
 import pytest
 
-from assistente import avaliar, casos, gemini
+from assistente import avaliar, casos, pedido
 from assistente import verificar as V
 from assistente.mascarar import mascarar
 
-IGUAIS = json.loads((gemini.INSTRUCAO.parent / "AssistenteCasos.json").read_text(encoding="utf-8"))
+IGUAIS = json.loads((pedido.RECURSOS / "AssistenteCasos.json").read_text(encoding="utf-8"))
 
 
 @pytest.mark.parametrize("c", IGUAIS["mascarar"], ids=lambda c: c["texto"])
@@ -36,11 +36,11 @@ def test_frase_e_oportunidade_de_ajuste_nao_voltam_no_teste():
     assert not {c["oportunidade"] for c in a} & {c["oportunidade"] for c in t}
 
 
-def test_nenhum_dado_pessoal_sai_na_requisicao():
+def test_nenhum_dado_pessoal_sai_no_pedido():
     b = casos._base()
     for c in casos.ajuste() + casos.teste():
         conta = b["opportunities"].set_index("opportunity_id").loc[c["oportunidade"], "account_id"]
-        enviado = gemini.corpo(c["contexto"])["input"]
+        enviado = pedido.montar(c["contexto"])
         assert b["accounts"].set_index("account_id").loc[conta, "name"] not in enviado
         for k in b["contacts"].query("account_id == @conta").itertuples():
             for dado in (k.email, k.phone, f"{k.first_name} {k.last_name}"):
@@ -48,24 +48,20 @@ def test_nenhum_dado_pessoal_sai_na_requisicao():
             assert not any(re.search(rf"\b{re.escape(n)}\b", a["texto"], re.I) for n in (k.first_name, k.last_name) for a in c["contexto"]["atividades"])
 
 
-def test_requisicao_nao_guarda_e_nao_leva_chave(monkeypatch):
-    monkeypatch.setenv("GEMINI_API_KEY", "segredo-de-teste")
-    corpo = gemini.corpo(casos.teste()[0]["contexto"])
-    assert corpo["store"] is False and "segredo-de-teste" not in json.dumps(corpo)
-    assert corpo["response_format"]["schema"]["properties"]["acao"]["enum"] == V.ACOES
+def test_formato_pedido_tem_os_campos_conferidos():
+    texto = pedido.FORMATO.read_text(encoding="utf-8")
+    assert all(f'"{c}"' in texto for c in V.ESQUEMA["properties"])
+
+
+def test_nada_aqui_chama_a_rede():
+    for f in [*pedido.RECURSOS.parents[0].rglob("*.cls"), *pedido.RECURSOS.parents[3].glob("assistente/*.py")]:
+        assert not re.search(r"urllib|requests|HttpRequest|callout:|API_KEY", f.read_text(encoding="utf-8")), f.name
 
 
 def test_acao_aceita_existe_e_esta_explicada_na_instrucao():
-    texto = gemini.INSTRUCAO.read_text(encoding="utf-8")
+    texto = pedido.INSTRUCAO.read_text(encoding="utf-8")
     assert all(f"- {a}:" in texto for a in V.ACOES)
     assert all(a in V.ACOES for aceita, *_ in casos.SITUACOES.values() for a in aceita)
-
-
-def test_texto_da_resposta():
-    r = {"status": "completed", "steps": [{"type": "thought", "content": []}, {"type": "model_output", "content": [{"type": "text", "text": "{}"}]}]}
-    assert gemini.texto_da_resposta(r) == "{}"
-    with pytest.raises(ValueError):
-        gemini.texto_da_resposta(r | {"status": "incomplete"})
 
 
 def _r(**k):

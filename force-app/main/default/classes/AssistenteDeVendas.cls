@@ -1,7 +1,5 @@
-/** Pede ao modelo um resumo e o próximo passo. Não grava nada: quem decide é o vendedor. */
+/** Monta o pedido sem dado pessoal e confere a resposta da IA. Não chama nenhum serviço: quem decide é o vendedor. */
 public with sharing class AssistenteDeVendas {
-    @TestVisible private static final String MODELO = 'gemini-3.5-flash-lite';
-
     public class Sugestao {
         @AuraEnabled public String resumo;
         @AuraEnabled public List<String> riscos;
@@ -11,38 +9,21 @@ public with sharing class AssistenteDeVendas {
         @AuraEnabled public List<String> numerosSemOrigem;
     }
 
+    /** Texto para o vendedor copiar: instrução, formato e histórico já mascarado. */
     @AuraEnabled
-    public static Sugestao sugerir(Id oportunidadeId) {
-        String contexto;
-        try {
-            contexto = JSON.serialize(AssistenteContexto.montar(oportunidadeId));
-        } catch (QueryException e) {
-            throw erro('Você não tem acesso a esta oportunidade ou a algum campo que o assistente usa.');
-        }
-        HttpResponse resp;
-        try {
-            resp = new Http().send(requisicao(contexto));
-        } catch (CalloutException e) {
-            throw erro('O assistente não respondeu. Tente de novo em instantes.');
-        }
-        if (resp.getStatusCode() == 429) {
-            throw erro('Limite de uso do assistente atingido. Tente mais tarde.');
-        }
-        if (resp.getStatusCode() != 200) {
-            // o corpo do erro pode repetir o pedido: só o código vai para o log
-            System.debug(LoggingLevel.ERROR, 'Assistente: HTTP ' + resp.getStatusCode());
-            throw erro('O assistente não está disponível agora (código ' + resp.getStatusCode() + ').');
-        }
-        return ler(resp.getBody(), contexto);
+    public static String pedido(Id oportunidadeId) {
+        return recurso('AssistenteInstrucao') + '\n' + recurso('AssistenteFormato') + '\nHistórico:\n' + contexto(oportunidadeId);
     }
 
-    @TestVisible
-    private static Sugestao ler(String corpo, String contexto) {
+    /** Confere a resposta colada contra o histórico atual. Não grava nada. */
+    @AuraEnabled
+    public static Sugestao conferir(Id oportunidadeId, String resposta) {
+        String contexto = contexto(oportunidadeId);
         Object bruto;
         try {
-            bruto = JSON.deserializeUntyped(texto(corpo));
+            bruto = JSON.deserializeUntyped(semCerca(resposta));
         } catch (Exception e) {
-            throw erro('A resposta do assistente veio incompleta. Tente de novo.');
+            throw erro('A resposta do assistente não está no formato pedido. Copie a resposta inteira.');
         }
         if (!AssistenteVerificador.formato(bruto)) {
             throw erro('A resposta do assistente veio fora do formato e foi descartada.');
@@ -58,53 +39,22 @@ public with sharing class AssistenteDeVendas {
         return s;
     }
 
-    private static String texto(String corpo) {
-        Map<String, Object> r = (Map<String, Object>) JSON.deserializeUntyped(corpo);
-        if (r.get('status') != 'completed') {
-            throw new JSONException('incompleta');
+    private static String contexto(Id oportunidadeId) {
+        try {
+            return JSON.serialize(AssistenteContexto.montar(oportunidadeId));
+        } catch (QueryException e) {
+            throw erro('Você não tem acesso a esta oportunidade ou a algum campo que o assistente usa.');
         }
-        String saida = '';
-        for (Object passo : (List<Object>) r.get('steps')) {
-            Map<String, Object> p = (Map<String, Object>) passo;
-            if (p.get('type') == 'model_output') {
-                for (Object c : (List<Object>) p.get('content')) {
-                    Map<String, Object> parte = (Map<String, Object>) c;
-                    saida += parte.get('type') == 'text' ? (String) parte.get('text') : '';
-                }
-            }
-        }
-        return saida;
     }
 
-    @TestVisible
-    private static HttpRequest requisicao(String contexto) {
-        Map<String, Object> texto = new Map<String, Object>{ 'type' => 'string' };
-        Map<String, Object> textos = new Map<String, Object>{ 'type' => 'array', 'items' => texto };
-        Map<String, Object> esquema = new Map<String, Object>{
-            'type' => 'object',
-            'properties' => new Map<String, Object>{
-                'resumo' => texto, 'riscos' => textos, 'motivo' => texto, 'faltam_dados' => textos,
-                'acao' => new Map<String, Object>{ 'type' => 'string', 'enum' => new List<String>(AssistenteVerificador.ACOES) }
-            },
-            'required' => new List<String>{ 'resumo', 'riscos', 'acao', 'motivo', 'faltam_dados' }
-        };
-        HttpRequest req = new HttpRequest();
-        // a chave fica na credencial externa: o Apex nunca a lê
-        req.setEndpoint('callout:Gemini_Assistente/v1beta/interactions');
-        req.setMethod('POST');
-        req.setTimeout(60000);
-        req.setHeader('Content-Type', 'application/json');
-        req.setHeader('Api-Revision', '2026-05-20');
-        req.setBody(JSON.serialize(new Map<String, Object>{
-            'model' => MODELO, 'store' => false, 'system_instruction' => instrucao(), 'input' => contexto,
-            'generation_config' => new Map<String, Object>{ 'max_output_tokens' => 2000, 'thinking_level' => 'low' },
-            'response_format' => new Map<String, Object>{ 'type' => 'text', 'mime_type' => 'application/json', 'schema' => esquema }
-        }));
-        return req;
+    /** O chat costuma devolver o JSON dentro de ```json ... ```. */
+    private static String semCerca(String texto) {
+        String t = texto == null ? '' : texto.trim();
+        return t.replaceFirst('^```(json)?\\s*', '').replaceFirst('\\s*```$', '');
     }
 
-    private static String instrucao() {
-        return [SELECT Body FROM StaticResource WHERE Name = 'AssistenteInstrucao' LIMIT 1].Body.toString();
+    private static String recurso(String nome) {
+        return [SELECT Body FROM StaticResource WHERE Name = :nome LIMIT 1].Body.toString();
     }
 
     private static List<String> lista(Object o) {
