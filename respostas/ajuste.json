@@ -1,0 +1,134 @@
+{
+ "ajuste-01": {
+  "texto": "{\n  \"resumo\": \"O cliente enviou um e-mail informando que o time quer ver a ferramenta funcionando e perguntando se é possível agendar uma demonstração.\",\n  \"riscos\": [],\n  \"acao\": \"agendar_demonstracao\",\n  \"motivo\": \"O cliente solicitou ver a ferramenta funcionando.\",\n  \"faltam_dados\": []\n}",
+  "uso": {
+   "total_tokens": 689,
+   "total_input_tokens": 604,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 85,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ },
+ "ajuste-02": {
+  "texto": "{\n  \"resumo\": \"O cliente enviou um e-mail solicitando o agendamento de uma apresentação do sistema no dia 28/11/2026.\",\n  \"riscos\": [],\n  \"acao\": \"agendar_demonstracao\",\n  \"motivo\": \"O cliente pediu explicitamente para marcar uma apresentação do sistema.\",\n  \"faltam_dados\": []\n}",
+  "uso": {
+   "total_tokens": 689,
+   "total_input_tokens": 598,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 91,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ },
+ "ajuste-03": {
+  "texto": "{\"resumo\": \"O cliente enviou um email pedindo o envio da proposta com os valores.\", \"riscos\": [], \"acao\": \"enviar_proposta\", \"motivo\": \"O cliente pediu a proposta e ela ainda nao foi enviada.\", \"faltam_dados\": []}",
+  "uso": {
+   "total_tokens": 672,
+   "total_input_tokens": 610,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 62,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ },
+ "ajuste-04": {
+  "texto": "{\"resumo\": \"O cliente pediu o valor por escrito para o time no dia 28/11/2026. A proposta ainda não foi enviada.\", \"riscos\": [], \"acao\": \"enviar_proposta\", \"motivo\": \"O cliente pediu preço ou proposta e ela ainda não foi enviada.\", \"faltam_dados\": []}",
+  "uso": {
+   "total_tokens": 684,
+   "total_input_tokens": 605,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 79,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ },
+ "ajuste-05": {
+  "texto": "{\"resumo\": \"O cliente recebeu a proposta, mas informou que o valor ficou acima do orçamento e pediu desconto.\", \"riscos\": [], \"acao\": \"negociar_condicoes\", \"motivo\": \"O cliente pediu desconto por e-mail após receber a proposta.\", \"faltam_dados\": []}",
+  "uso": {
+   "total_tokens": 672,
+   "total_input_tokens": 605,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 67,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ },
+ "ajuste-06": {
+  "texto": "{\"resumo\": \"O cliente disse que a proposta está boa, mas precisa de outro prazo de pagamento.\", \"riscos\": [], \"acao\": \"negociar_condicoes\", \"motivo\": \"O cliente pediu alteração no prazo de pagamento da proposta.\", \"faltam_dados\": []}",
+  "uso": {
+   "total_tokens": 669,
+   "total_input_tokens": 606,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 63,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ },
+ "ajuste-07": {
+  "texto": "{\"resumo\": \"O cliente enviou um e-mail em 28-11-2026 afirmando que não vai contratar mais nada enquanto um erro de exportação não for resolvido.\", \"riscos\": [\"Erro de exportação travando a compra\"], \"acao\": \"resolver_chamado\", \"motivo\": \"Há uma reclamação de erro na exportação que está impedindo a contratação.\", \"faltam_dados\": []}",
+  "uso": {
+   "total_tokens": 705,
+   "total_input_tokens": 608,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 97,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ },
+ "ajuste-08": {
+  "texto": "{\"resumo\": \"O cliente enviou um email reclamando que o chamado est\\u00E1 parado e questionando a expans\\u00E3o.\", \"riscos\": [\"Chamado parado prejudicando a expans\\u00E3o\"], \"acao\": \"resolver_chamado\", \"motivo\": \"O cliente relatou um chamado parado no suporte que impede o andamento.\", \"faltam_dados\": []}",
+  "uso": {
+   "total_tokens": 699,
+   "total_input_tokens": 604,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 95,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ },
+ "ajuste-09": {
+  "texto": "{\"resumo\": \"O cliente pediu para retomar o contato apenas no próximo semestre.\", \"riscos\": [], \"acao\": \"aguardar\", \"motivo\": \"O cliente solicitou retorno em data futura.\", \"faltam_dados\": []}",
+  "uso": {
+   "total_tokens": 676,
+   "total_input_tokens": 625,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 51,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ },
+ "ajuste-10": {
+  "texto": "{\n  \"resumo\": \"O cliente informou que o orçamento abre em março e pediu para retomar o contato apenas nesse mês.\",\n  \"riscos\": [],\n  \"acao\": \"aguardar\",\n  \"motivo\": \"O cliente solicitou retorno em data futura, especificamente em março.\",\n  \"faltam_dados\": []\n}",
+  "uso": {
+   "total_tokens": 682,
+   "total_input_tokens": 606,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 76,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ },
+ "ajuste-11": {
+  "texto": "{\"resumo\": \"O cliente informou por e-mail que fechou com outro fornecedor e agradeceu o tempo.\", \"riscos\": [], \"acao\": \"encerrar\", \"motivo\": \"O cliente disse que fechou com outro fornecedor.\", \"faltam_dados\": []}",
+  "uso": {
+   "total_tokens": 670,
+   "total_input_tokens": 607,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 63,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ },
+ "ajuste-12": {
+  "texto": "{\n  \"resumo\": \"O cliente enviou um email informando que decidiram não contratar e pediu para encerrar a oportunidade.\",\n  \"riscos\": [],\n  \"acao\": \"encerrar\",\n  \"motivo\": \"O cliente declarou explicitamente que não vai comprar e pediu o encerramento.\",\n  \"faltam_dados\": []\n}",
+  "uso": {
+   "total_tokens": 680,
+   "total_input_tokens": 599,
+   "total_cached_tokens": 0,
+   "total_output_tokens": 81,
+   "total_tool_use_tokens": 0,
+   "total_thought_tokens": 0
+  }
+ }
+}

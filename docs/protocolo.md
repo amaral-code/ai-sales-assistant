@@ -39,4 +39,11 @@ O número principal é a ação aceitável nos 30 casos, com intervalo de Wilson
 
 ## Desvios
 
-Nenhum até este commit.
+Registrados antes de abrir o teste:
+
+1. **Retomada:** as respostas passam a ser gravadas caso a caso. Se a chamada cair no meio, a execução continua só com os
+   casos que faltam; nenhum caso respondido é chamado de novo.
+2. **Instrução sem mudança:** os 12 casos de ajuste deram 12 ações aceitáveis e nenhum número sem origem. A instrução vai
+   para o teste como foi escrita. O ajuste está no teto, então ele não mostra onde a instrução falha.
+3. **Defeito visto no ajuste e não corrigido:** no caso 03 (etapa Proposta) o modelo afirma que a proposta "ainda não foi
+   enviada", copiando a regra; o histórico não diz isso. O código só confere números, não afirmações.
