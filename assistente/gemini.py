@@ -38,3 +38,7 @@ def chamar(contexto: dict, tentativas: int = 4) -> dict:
             if e.code not in (429, 500, 502, 503, 504) or i == tentativas - 1:
                 raise RuntimeError(f"HTTP {e.code}: {e.read()[:300].decode(errors='replace')}") from None
             time.sleep(8 * 2**i)
+        except (urllib.error.URLError, TimeoutError) as e:
+            if i == tentativas - 1:
+                raise RuntimeError(f"rede: {type(e).__name__}") from None
+            time.sleep(8 * 2**i)
