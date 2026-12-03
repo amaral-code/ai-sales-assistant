@@ -1,0 +1,33 @@
+name: Release
+
+# CD: cada tag vX.Y.Z testa de novo, refaz o relatório e publica a release sozinha.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: pytest -q
+      - run: python -m assistente relatorio && git diff --exit-code docs
+      - run: zip -qr salesforce.zip force-app sfdx-project.json
+      - name: Publicar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          arquivos="salesforce.zip respostas/teste.json docs/resultados.md docs/protocolo.md"
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" $arquivos --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" $arquivos --title "$GITHUB_REF_NAME" --generate-notes --verify-tag
+          fi
