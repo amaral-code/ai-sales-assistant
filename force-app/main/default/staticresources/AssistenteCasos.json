@@ -1,0 +1,27 @@
+{
+ "mascarar": [
+  {"texto": "Fale com ana.souza@empresa.com.br hoje", "nomes": [], "saida": "Fale com [email] hoje"},
+  {"texto": "Meu número é (11) 91234-5678", "nomes": [], "saida": "Meu número é [telefone]"},
+  {"texto": "Ligue +5511912345678.", "nomes": [], "saida": "Ligue [telefone]."},
+  {"texto": "CPF 123.456.789-09 e CNPJ 12.345.678/0001-90", "nomes": [], "saida": "CPF [cpf] e CNPJ [cnpj]"},
+  {"texto": "Veja https://exemplo.com/x?a=1 agora", "nomes": [], "saida": "Veja [link] agora"},
+  {"texto": "Att, Ana Souza. ANA", "nomes": ["Ana Souza"], "saida": "Att, [contato]. [contato]"},
+  {"texto": "Banana não é Ana", "nomes": ["Ana Souza"], "saida": "Banana não é [contato]"},
+  {"texto": "Valor de R$ 15.480,00 em 30/11/2026", "nomes": [], "saida": "Valor de R$ 15.480,00 em 30/11/2026"}
+ ],
+ "numeros": [
+  {"texto": "R$ 15.480,00", "saida": ["15480"]},
+  {"texto": "15480.0 e 15480", "saida": ["15480"]},
+  {"texto": "30/11/2026", "saida": ["11", "2026", "30"]},
+  {"texto": "nota 4,5 e 4.50", "saida": ["4.5"]},
+  {"texto": "sem número", "saida": []},
+  {"texto": "1.000.000 em 05 dias", "saida": ["1000000", "5"]}
+ ],
+ "formato": [
+  {"resposta": {"resumo": "a", "riscos": [], "acao": "ligar", "motivo": "b", "faltam_dados": []}, "saida": true},
+  {"resposta": {"resumo": "a", "riscos": [], "acao": "dar_desconto", "motivo": "b", "faltam_dados": []}, "saida": false},
+  {"resposta": {"resumo": " ", "riscos": [], "acao": "ligar", "motivo": "b", "faltam_dados": []}, "saida": false},
+  {"resposta": {"resumo": "a", "riscos": ["1", "2", "3", "4"], "acao": "ligar", "motivo": "b", "faltam_dados": []}, "saida": false},
+  {"resposta": {"resumo": "a", "acao": "ligar", "motivo": "b", "faltam_dados": []}, "saida": false}
+ ]
+}
