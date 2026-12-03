@@ -1,0 +1,40 @@
+<template>
+    <lightning-quick-action-panel header="Assistente de vendas">
+        <p class="slds-m-bottom_small slds-text-color_weak">
+            Sugestão de IA feita com o histórico desta oportunidade. Confira antes de usar: nada é gravado nem enviado ao cliente.
+        </p>
+        <template lwc:if={carregando}>
+            <lightning-spinner alternative-text="Gerando a sugestão"></lightning-spinner>
+        </template>
+        <div aria-live="polite">
+            <template lwc:if={erro}>
+                <p class="slds-text-color_error" role="alert">{erro}</p>
+            </template>
+            <template lwc:if={sugestao}>
+                <h2 class="slds-text-heading_small">Próximo passo: {acao}</h2>
+                <p class="slds-m-bottom_small">{sugestao.motivo}</p>
+                <h2 class="slds-text-heading_small">Resumo</h2>
+                <p class="slds-m-bottom_small">{sugestao.resumo}</p>
+                <template lwc:if={semOrigem}>
+                    <p class="slds-text-color_error slds-m-bottom_small">Confira estes números, que não estão no histórico: {semOrigem}</p>
+                </template>
+                <template lwc:if={temRiscos}>
+                    <h2 class="slds-text-heading_small">Riscos</h2>
+                    <ul class="slds-list_dotted slds-m-bottom_small">
+                        <template for:each={sugestao.riscos} for:item="r"><li key={r}>{r}</li></template>
+                    </ul>
+                </template>
+                <template lwc:if={temFaltas}>
+                    <h2 class="slds-text-heading_small">O que falta saber</h2>
+                    <ul class="slds-list_dotted">
+                        <template for:each={sugestao.faltamDados} for:item="f"><li key={f}>{f}</li></template>
+                    </ul>
+                </template>
+            </template>
+        </div>
+        <div slot="footer">
+            <lightning-button label="Fechar" onclick={fechar}></lightning-button>
+            <lightning-button class="slds-m-left_x-small" variant="brand" label={rotulo} onclick={gerar} disabled={carregando}></lightning-button>
+        </div>
+    </lightning-quick-action-panel>
+</template>
