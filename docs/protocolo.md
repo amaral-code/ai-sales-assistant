@@ -47,3 +47,6 @@ Registrados antes de abrir o teste:
    para o teste como foi escrita. O ajuste está no teto, então ele não mostra onde a instrução falha.
 3. **Defeito visto no ajuste e não corrigido:** no caso 03 (etapa Proposta) o modelo afirma que a proposta "ainda não foi
    enviada", copiando a regra; o histórico não diz isso. O código só confere números, não afirmações.
+
+Depois do teste, sem mudar nota nenhuma: o relatório passou a escrever "p < 0,0001" no lugar de "p = 0.0000", e a leitura
+à mão das 40 respostas foi acrescentada ao README. O critério do caso 38 ficou como foi commitado, mesmo frouxo.

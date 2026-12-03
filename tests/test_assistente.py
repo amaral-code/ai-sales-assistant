@@ -88,3 +88,16 @@ def test_estatistica_na_ponta_do_lapis():
     lo, hi = avaliar.wilson(15, 30)
     assert lo == pytest.approx(0.3315, abs=0.001) and hi == pytest.approx(0.6685, abs=0.001)
     assert avaliar.mcnemar([True] * 5, [False] * 5) == pytest.approx(2 / 32)
+
+
+def test_respostas_salvas_cobrem_todos_os_casos():
+    for qual, n in (("ajuste", 12), ("teste", 40)):
+        ps = avaliar.avaliar(qual)
+        assert len(ps) == n and all(p["formato"] for p in ps)
+
+
+def test_resultado_publicado():
+    ps = avaliar.avaliar("teste")
+    assert sum(p["ok"] for p in ps if p["situacao"] in casos.SITUACOES) == 30
+    assert [p["id"] for p in ps if p["sem_origem"]] == ["teste-23"]
+    assert sum(avaliar.regra(casos.teste())) == 3

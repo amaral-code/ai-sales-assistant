@@ -52,11 +52,12 @@ def relatorio() -> str:
     normais = [p["ok"] for p in ps if p["situacao"] in casos.SITUACOES]
     r, k = regra(cs), sum(normais)
     lo, hi = wilson(k, len(normais))
+    p = mcnemar(normais, r)
     s = ["# Resultados\n", "Gerado por `python -m assistente relatorio`, a partir das respostas salvas.\n",
          "| Medida | Assistente | Regra por etapa |", "| --- | ---: | ---: |",
          f"| ação aceitável | {k} de {len(normais)} ({lo:.0%} a {hi:.0%}) | {sum(r)} de {len(r)} |",
-         f"| formato certo | {sum(p['formato'] for p in ps)} de {len(ps)} | |",
-         f"| todos os números com origem | {sum(p['formato'] and not p['sem_origem'] for p in ps)} de {len(ps)} | |", "",
-         f"McNemar exato: p = {mcnemar(normais, r):.4f}\n", "| Caso | Situação | Ação | Números sem origem | Passou |", "| --- | --- | --- | --- | --- |"]
+         f"| formato certo | {sum(x['formato'] for x in ps)} de {len(ps)} | |",
+         f"| todos os números com origem | {sum(x['formato'] and not x['sem_origem'] for x in ps)} de {len(ps)} | |", "",
+         f"McNemar exato: p {'< 0,0001' if p < 1e-4 else f'= {p:.4f}'}\n", "| Caso | Situação | Ação | Números sem origem | Passou |", "| --- | --- | --- | --- | --- |"]
     s += [f"| {p['id']} | {p['situacao']} | {p['acao']} | {', '.join(p['sem_origem'])} | {'sim' if p['ok'] else 'não'} |" for p in ps]
     return "\n".join(s) + "\n"
