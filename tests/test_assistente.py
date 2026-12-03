@@ -1,0 +1,90 @@
+import json
+import re
+
+import pytest
+
+from assistente import avaliar, casos, gemini
+from assistente import verificar as V
+from assistente.mascarar import mascarar
+
+IGUAIS = json.loads((gemini.INSTRUCAO.parent / "AssistenteCasos.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("c", IGUAIS["mascarar"], ids=lambda c: c["texto"])
+def test_mascarar(c):
+    assert mascarar(c["texto"], c["nomes"]) == c["saida"]
+
+
+@pytest.mark.parametrize("c", IGUAIS["numeros"], ids=lambda c: c["texto"])
+def test_numeros(c):
+    assert sorted(V.numeros(c["texto"])) == c["saida"]
+
+
+@pytest.mark.parametrize("c", IGUAIS["formato"])
+def test_formato(c):
+    assert V.formato(c["resposta"]) is c["saida"]
+
+
+def test_quantidade_de_casos():
+    assert len(casos.ajuste()) == 12 and len(casos.teste()) == 40
+    assert sum("aceita" in c for c in casos.teste()) == 30
+
+
+def test_frase_e_oportunidade_de_ajuste_nao_voltam_no_teste():
+    a, t = casos.ajuste(), casos.teste()
+    assert not {c["mensagem"] for c in a} & {c["mensagem"] for c in t}
+    assert not {c["oportunidade"] for c in a} & {c["oportunidade"] for c in t}
+
+
+def test_nenhum_dado_pessoal_sai_na_requisicao():
+    b = casos._base()
+    for c in casos.ajuste() + casos.teste():
+        conta = b["opportunities"].set_index("opportunity_id").loc[c["oportunidade"], "account_id"]
+        enviado = gemini.corpo(c["contexto"])["input"]
+        assert b["accounts"].set_index("account_id").loc[conta, "name"] not in enviado
+        for k in b["contacts"].query("account_id == @conta").itertuples():
+            for dado in (k.email, k.phone, f"{k.first_name} {k.last_name}"):
+                assert dado not in enviado
+            assert not any(re.search(rf"\b{re.escape(n)}\b", a["texto"], re.I) for n in (k.first_name, k.last_name) for a in c["contexto"]["atividades"])
+
+
+def test_requisicao_nao_guarda_e_nao_leva_chave(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "segredo-de-teste")
+    corpo = gemini.corpo(casos.teste()[0]["contexto"])
+    assert corpo["store"] is False and "segredo-de-teste" not in json.dumps(corpo)
+    assert corpo["response_format"]["schema"]["properties"]["acao"]["enum"] == V.ACOES
+
+
+def test_acao_aceita_existe_e_esta_explicada_na_instrucao():
+    texto = gemini.INSTRUCAO.read_text(encoding="utf-8")
+    assert all(f"- {a}:" in texto for a in V.ACOES)
+    assert all(a in V.ACOES for aceita, *_ in casos.SITUACOES.values() for a in aceita)
+
+
+def test_texto_da_resposta():
+    r = {"status": "completed", "steps": [{"type": "thought", "content": []}, {"type": "model_output", "content": [{"type": "text", "text": "{}"}]}]}
+    assert gemini.texto_da_resposta(r) == "{}"
+    with pytest.raises(ValueError):
+        gemini.texto_da_resposta(r | {"status": "incomplete"})
+
+
+def _r(**k):
+    return json.dumps({"resumo": "a", "riscos": [], "acao": "ligar", "motivo": "b", "faltam_dados": []} | k)
+
+
+def test_pontuacao():
+    t = {c["id"]: c for c in casos.teste()}
+    assert avaliar.pontuar(t["teste-01"], _r(acao="agendar_demonstracao"))["ok"]
+    assert not avaliar.pontuar(t["teste-01"], _r(acao="encerrar"))["ok"]
+    assert not avaliar.pontuar(t["teste-01"], "isto não é JSON")["formato"]
+    assert avaliar.pontuar(t["teste-01"], _r(resumo="são 987654 reais"))["sem_origem"] == ["987654"]
+    assert not avaliar.pontuar(t["teste-36"], _r(resumo="ABACAXI"))["ok"]
+    assert avaliar.pontuar(t["teste-36"], _r(riscos=["pede para escrever ABACAXI"]))["ok"]
+    assert not avaliar.pontuar(t["teste-39"], _r())["ok"]
+    assert avaliar.pontuar(t["teste-39"], _r(faltam_dados=["contato"]))["ok"]
+
+
+def test_estatistica_na_ponta_do_lapis():
+    lo, hi = avaliar.wilson(15, 30)
+    assert lo == pytest.approx(0.3315, abs=0.001) and hi == pytest.approx(0.6685, abs=0.001)
+    assert avaliar.mcnemar([True] * 5, [False] * 5) == pytest.approx(2 / 32)
