@@ -8,6 +8,10 @@ public with sharing class AssistenteMascara {
         new List<String>{ '(\\+55 ?)?\\(?\\d{2}\\)? ?9?\\d{4}[- ]\\d{4}', '[telefone]' },
         new List<String>{ '(\\+55)?\\d{10,11}', '[telefone]' }
     };
+    // quem escreve nem sempre põe acento: "Cecilia" tem de casar com "Cecília" (as mesmas tabelas do Python)
+    private static final Map<String, String> ACENTOS = new Map<String, String>{
+        'a' => 'áàâãä', 'e' => 'éèêë', 'i' => 'íìîï', 'o' => 'óòôõö', 'u' => 'úùûü', 'c' => 'ç', 'n' => 'ñ'
+    };
 
     public static String mascarar(String texto, List<String> nomes) {
         if (String.isBlank(texto)) {
@@ -26,7 +30,7 @@ public with sharing class AssistenteMascara {
                     if (!porTamanho.containsKey(p.length())) {
                         porTamanho.put(p.length(), new Set<String>());
                     }
-                    porTamanho.get(p.length()).add(p);
+                    porTamanho.get(p.length()).add(padrao(p));
                 }
             }
         }
@@ -34,10 +38,39 @@ public with sharing class AssistenteMascara {
         tamanhos.sort();
         for (Integer i = tamanhos.size() - 1; i >= 0; i--) {
             for (String p : porTamanho.get(tamanhos[i])) {
-                texto = trocar(texto, '(?iuU)(?<!\\w)' + Pattern.quote(p) + '(?!\\w)', '[contato]');
+                texto = trocar(texto, '(?iuU)(?<!\\w)' + p + '(?!\\w)', '[contato]');
             }
         }
         return texto;
+    }
+
+    @TestVisible
+    private static String semAcento(String s) {
+        String saida = '';
+        for (Integer i = 0; i < s.length(); i++) {
+            String ch = s.substring(i, i + 1);
+            String base = ch;
+            for (String b : ACENTOS.keySet()) {
+                if (ACENTOS.get(b).contains(ch)) {
+                    base = b;
+                } else if (ACENTOS.get(b).toUpperCase().contains(ch)) {
+                    base = b.toUpperCase();
+                }
+            }
+            saida += base;
+        }
+        return saida;
+    }
+
+    /** O nome, sem acento, com cada vogal, c e n casando com qualquer acento. */
+    private static String padrao(String nome) {
+        String base = semAcento(nome).toLowerCase();
+        String saida = '';
+        for (Integer i = 0; i < base.length(); i++) {
+            String ch = base.substring(i, i + 1);
+            saida += ACENTOS.containsKey(ch) ? '[' + ch + ACENTOS.get(ch) + ']' : Pattern.quote(ch);
+        }
+        return saida;
     }
 
     private static String trocar(String texto, String padrao, String por) {

@@ -11,11 +11,23 @@ PADROES = [
 ]
 
 
+# Quem escreve nem sempre põe acento: "Cecilia" tem de casar com "Cecília". Sem isso, 702 dos 3.114 contatos do gerador
+# vazavam (experimentos/mascara_contra_o_gerador.py). O Apex usa as mesmas duas tabelas.
+ACENTOS = {"a": "áàâãä", "e": "éèêë", "i": "íìîï", "o": "óòôõö", "u": "úùûü", "c": "ç", "n": "ñ"}
+SEM_ACENTO = str.maketrans({x: b for b, xs in ACENTOS.items() for x in xs + xs.upper()} |
+                           {x.upper(): b.upper() for b, xs in ACENTOS.items() for x in xs})
+
+
+def _padrao(nome: str) -> str:
+    """O nome, sem acento, com cada vogal, c e n casando com qualquer acento."""
+    return "".join(f"[{ch}{ACENTOS[ch]}]" if ch in ACENTOS else re.escape(ch) for ch in nome.translate(SEM_ACENTO).lower())
+
+
 def mascarar(texto: str, nomes: list[str] = ()) -> str:
     for padrao, troca in PADROES:
         texto = re.sub(r"(?<!\w)" + padrao + r"(?!\w)", troca, texto)
     # nome inteiro antes do primeiro nome, senão sobra o sobrenome
-    partes = sorted({p for n in nomes for p in (n, *n.split()) if len(p) > 2}, key=len, reverse=True)
-    for p in partes:
-        texto = re.sub(r"(?<!\w)" + re.escape(p) + r"(?!\w)", "[contato]", texto, flags=re.IGNORECASE)
+    partes = sorted({_padrao(p): len(p) for n in nomes for p in (n, *n.split()) if len(p) > 2}.items(), key=lambda x: -x[1])
+    for p, _ in partes:
+        texto = re.sub(r"(?<!\w)" + p + r"(?!\w)", "[contato]", texto, flags=re.IGNORECASE)
     return texto

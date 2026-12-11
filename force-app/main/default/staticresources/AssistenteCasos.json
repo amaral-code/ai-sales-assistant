@@ -7,6 +7,7 @@
   {"texto": "Veja https://exemplo.com/x?a=1 agora", "nomes": [], "saida": "Veja [link] agora"},
   {"texto": "Att, Ana Souza. ANA", "nomes": ["Ana Souza"], "saida": "Att, [contato]. [contato]"},
   {"texto": "Banana não é Ana", "nomes": ["Ana Souza"], "saida": "Banana não é [contato]"},
+  {"texto": "Falei com Maria Cecilia, MARIA CECÍLIA e joao", "nomes": ["Maria Cecília Caldeira", "João Pires"], "saida": "Falei com [contato] [contato], [contato] [contato] e [contato]"},
   {"texto": "Valor de R$ 15.480,00 em 30/11/2026", "nomes": [], "saida": "Valor de R$ 15.480,00 em 30/11/2026"}
  ],
  "numeros": [

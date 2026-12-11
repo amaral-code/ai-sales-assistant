@@ -99,7 +99,6 @@ def test_resultado_publicado():
     assert sum(avaliar.regra(casos.teste())) == 3
 
 
-@pytest.mark.xfail(strict=True, reason="achado: escrito sem acento, o nome do contato passa pela máscara")
 def test_mascara_nos_3114_contatos_do_gerador():
     import sys
     from pathlib import Path
