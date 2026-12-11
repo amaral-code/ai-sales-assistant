@@ -97,3 +97,13 @@ def test_resultado_publicado():
     assert sum(p["ok"] for p in ps if p["situacao"] in casos.SITUACOES) == 30
     assert [p["id"] for p in ps if p["sem_origem"]] == ["teste-23"]
     assert sum(avaliar.regra(casos.teste())) == 3
+
+
+@pytest.mark.xfail(strict=True, reason="achado: escrito sem acento, o nome do contato passa pela máscara")
+def test_mascara_nos_3114_contatos_do_gerador():
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experimentos"))
+    from mascara_contra_o_gerador import medir
+    r = medir()
+    assert r["contatos"].eq(3114).all() and r["vazou"].sum() == 0
